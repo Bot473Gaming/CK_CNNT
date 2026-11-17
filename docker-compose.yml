@@ -6,6 +6,7 @@ x-api: &api
     ENABLE_NAIVE: "1"
     ENABLE_ADMIN: "1"
     ADMIN_TOKEN: ${ADMIN_TOKEN:-lab-admin-token}
+    REDIS_URL: redis://redis:6379/0
   depends_on:
     postgres: {condition: service_healthy}
   cpus: 1.0
@@ -44,6 +45,22 @@ services:
     networks:
       app: {ipv4_address: 172.20.1.12}
       data: {ipv4_address: 172.20.2.12}
+
+  worker:
+    build: {context: ., dockerfile: app/Dockerfile}
+    command: ["python", "-m", "app.queue_worker"]
+    environment:
+      DATABASE_URL: postgresql://app_rw:app_rw_pw@postgres:5432/registration
+      REDIS_URL: redis://redis:6379/0
+      WORKER_CONCURRENCY: "4"
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+    cpus: 1.0
+    mem_limit: 512m
+    networks:
+      app: {ipv4_address: 172.20.1.15}
+      data: {ipv4_address: 172.20.2.13}
 
   redis:
     image: redis:7-alpine

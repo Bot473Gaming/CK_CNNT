@@ -9,3 +9,7 @@ POOL_MIN = int(os.getenv("POOL_MIN", "5"))
 POOL_MAX = int(os.getenv("POOL_MAX", "20"))
 REQUEST_TIMEOUT_S = float(os.getenv("REQUEST_TIMEOUT_S", "5"))
 NAIVE_DELAY_MS = int(os.getenv("NAIVE_DELAY_MS", "50"))
+REDIS_URL = os.getenv("REDIS_URL", "")
+QUEUE_KEY = "reg:queue"
+TICKET_TTL_S = 600
+WORKER_CONCURRENCY = int(os.getenv("WORKER_CONCURRENCY", "4"))

@@ -9,6 +9,7 @@ Kiểm thử nghiệm thu KT1–KT3, tạo tải 3 mức, thu số liệu gốc,
 - `tests/k6/load.js`, `tests/run_load.sh`, `tests/consistency_check.py`, `tests/summarize_load.py`
 - `monitoring/prometheus.yml`, `monitoring/grafana/*`
 - `docs/do-hieu-nang.md`, `docs/bang-kiem-thu.md`, `docs/nhat-ky-loi.md`
+- (Mở rộng) `tests/test_queue_kt.py`, `MODE=queue ./tests/run_load.sh`, `results/kq-*`, `docs/do-hieu-nang-queue-bang.md`
 
 ## Bằng chứng
 - `results/kiem-thu.csv` (timestamp, KT, đầu vào, mong đợi, thực tế, đạt/chưa đạt).
