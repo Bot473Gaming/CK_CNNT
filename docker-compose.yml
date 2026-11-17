@@ -7,6 +7,7 @@ x-api: &api
     ENABLE_ADMIN: "1"
     ADMIN_TOKEN: ${ADMIN_TOKEN:-lab-admin-token}
     REDIS_URL: redis://redis:6379/0
+  restart: unless-stopped
   depends_on:
     postgres: {condition: service_healthy}
   cpus: 1.0
@@ -15,6 +16,7 @@ x-api: &api
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: registration
@@ -56,6 +58,7 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_started}
+    restart: unless-stopped
     cpus: 1.0
     mem_limit: 512m
     networks:
@@ -64,6 +67,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped
+    volumes: ["redisdata:/data"]
     networks:
       app: {ipv4_address: 172.20.1.13}
 
@@ -99,6 +105,7 @@ services:
 
 volumes:
   pgdata:
+  redisdata:
 
 networks:
   edge: {ipam: {config: [{subnet: 172.20.0.0/24}]}}

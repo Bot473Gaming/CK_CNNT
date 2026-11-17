@@ -32,15 +32,17 @@ Lần chạy trước bị loại: nginx giữ IP cũ của api2 nên toàn bộ
 So sánh với cấu hình: giới hạn 200 r/s + burst 100 cho phép khoảng 200 + 100/60 = 201,7 r/s trong 60 s. Tốc độ nhận ở 500 VU (201,4) và 1000 VU (200,7) khớp con số này: phần vượt ngưỡng bị nginx chặn bằng 429 trước khi tới API/DB. Ở 100 VU tốc độ 193,4 r/s thấp hơn ngưỡng nên không có 429.
 
 Nhận xét:
-1. 100 VU (193,4 r/s đăng ký, dưới ngưỡng): 0 lỗi, p95 = 27,5 ms, CPU api tối đa 19%.
-2. 500 VU: 0 lỗi 5xx; 79,5% request đăng ký bị 429; p95 = 20,7 ms (các request được nhận vẫn nhanh vì tải vào DB bị chặn ở khoảng 200 r/s).
-3. 1000 VU: 0 lỗi 5xx; 89,0% bị 429; p95 tăng lên 93,9 ms và p99 lên 444,8 ms. CPU nginx đạt 91% và CPU api đạt 136%. Giá trị 136% vượt giới hạn 1 CPU của container: `docker stats` lấy mẫu từng 2 s nên có thể lệch, em xem đây là dấu hiệu api và nginx đã gần bão hòa chứ không phải số chính xác.
+1. 100 VU (193,4 r/s đăng ký, dưới ngưỡng): 0 lỗi; p95 gộp 27,5 ms; CPU api tối đa 19%. Theo loại request: POST 201 (100 lượt đầu, tranh 100 chỗ) p95 150,1 ms; POST 409 p95 31,1 ms; GET p95 18,0 ms.
+2. 500 VU: 0 lỗi 5xx; 79,5% request đăng ký bị 429. p95 gộp 20,7 ms là số trộn với 46803 phản hồi 429 (p50 0,2 ms) nên thấp giả tạo. Theo loại (`docs/do-hieu-nang-theo-status.md`): POST 201 p95 229,5 ms; POST 409 p95 28,3 ms, p99 106,7 ms; GET p95 45,1 ms, p99 139,1 ms.
+3. 1000 VU: 0 lỗi 5xx; 89,0% bị 429. Độ trễ của các request thật sự được phục vụ tăng rõ dù nginx đã chặn phần lớn: POST 201 p95 265,2 ms; POST 409 p95 292,9 ms, p99 1206,0 ms; GET p95 192,8 ms, p99 693,5 ms (p95/p99 gộp 93,9/444,8 ms bị 429 kéo thấp). CPU nginx đạt 91% và CPU api đạt 136%. Giá trị 136% vượt giới hạn 1 CPU của container: `docker stats` lấy mẫu từng 2 s nên có thể lệch, em xem đây là dấu hiệu api và nginx đã gần bão hòa chứ không phải số chính xác.
 4. Số bản ghi hợp lệ luôn đúng bằng capacity (100) ở cả 3 mức: cơ chế atomic giữ nhất quán dưới tải.
-5. p50 rất thấp (1,3–5,1 ms) vì phần lớn phản hồi là 409/429/GET trả nhanh. p50 không phản ánh độ trễ của một lần đăng ký thành công.
+5. p50 gộp rất thấp (1,3–5,1 ms) vì phần lớn phản hồi là 429/409/GET trả nhanh; p50 không phản ánh độ trễ của một lần đăng ký thành công (POST 201: p50 101,0 / 130,6 / 192,4 ms ở 100/500/1000 VU).
+6. Đường commit (201) chỉ được đo trên 100 lượt mỗi mức, tất cả nằm trong khoảng 1 s đầu vì học phần chỉ có 100 chỗ. Phần lớn lượt đăng ký (96% ở 100 VU: 11141/11601) đi đường 409 nhẹ hơn.
 
 ## Giới hạn suy rộng
 - Một máy chạy cả k6, nginx, api, postgres: tài nguyên dùng chung, số đo không phải năng lực thật của hệ thống đặt trên máy riêng.
 - Học phần chỉ có 100 chỗ, gần hết request nhận 409 sau những giây đầu; đường 409 (INSERT → UPDATE không có dòng → rollback) nhẹ hơn đường 201. Tải ghi hợp lệ thật thấp hơn tải request tổng.
 - VU của k6 không phải sinh viên thật (không có đăng nhập, hành vi tải trang, mạng Internet, độ trễ di động).
 - Rate limit 200 r/s che mất giới hạn của DB ở 500/1000 VU: chưa biết DB chịu được bao nhiêu r/s nếu bỏ giới hạn. Đây là việc chưa đo, không suy đoán.
+- Percentile gộp của k6 trộn các loại request; luôn đọc kèm `docs/do-hieu-nang-theo-status.md`.
 - Vì vậy kết quả không dùng để khẳng định chịu được 3.000 SV thật; xem `docs/tinh-tai.md` cho suy rộng có điều kiện.

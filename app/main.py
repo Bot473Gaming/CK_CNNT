@@ -7,7 +7,7 @@ from typing import Literal
 
 import asyncpg
 import redis.asyncio as aioredis
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Path, Query, Request
 from fastapi.responses import JSONResponse
 from prometheus_client import Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -36,14 +36,17 @@ DB_ERRORS = (
     asyncpg.PostgresConnectionError,
     asyncpg.InterfaceError,
     asyncpg.TooManyConnectionsError,
+    asyncpg.OperatorInterventionError,
 )
+
+INT32_MAX = 2_147_483_647
 
 DB_POOL_IN_USE = Gauge("db_pool_in_use", "Số kết nối DB đang dùng")
 
 
 class RegisterBody(BaseModel):
-    student_id: int = Field(gt=0)
-    course_id: int = Field(gt=0)
+    student_id: int = Field(gt=0, le=INT32_MAX)
+    course_id: int = Field(gt=0, le=INT32_MAX)
 
 
 def create_app() -> FastAPI:
@@ -100,6 +103,8 @@ def create_app() -> FastAPI:
             job = json.dumps({"ticket": ticket, "student_id": body.student_id,
                               "course_id": body.course_id, "idem_key": idempotency_key})
             try:
+                if await asyncio.wait_for(r.llen(config.QUEUE_KEY), config.REQUEST_TIMEOUT_S) >= config.QUEUE_MAX_DEPTH:
+                    return JSONResponse({"status": "QUEUE_FULL"}, status_code=503)
                 async with r.pipeline(transaction=False) as pipe:
                     pipe.set(f"ticket:{ticket}", "PENDING", ex=config.TICKET_TTL_S)
                     pipe.rpush(config.QUEUE_KEY, job)
@@ -122,7 +127,7 @@ def create_app() -> FastAPI:
         return JSONResponse(payload, status_code=HTTP_BY_STATUS[result.status])
 
     @app.get("/courses/{course_id}")
-    async def course(course_id: int, request: Request):
+    async def course(request: Request, course_id: int = Path(gt=0, le=INT32_MAX)):
         c = await guarded(get_course(request.app.state.pool, course_id))
         if c is None:
             raise HTTPException(status_code=404, detail="course not found")
@@ -131,8 +136,8 @@ def create_app() -> FastAPI:
     @app.post("/admin/reset")
     async def admin_reset(
         request: Request,
-        course_id: int,
-        capacity: int = Query(gt=-1),
+        course_id: int = Query(gt=0, le=INT32_MAX),
+        capacity: int = Query(gt=-1, le=INT32_MAX),
         x_admin_token: str = Header(""),
     ):
         if not config.ENABLE_ADMIN or not config.ADMIN_TOKEN:

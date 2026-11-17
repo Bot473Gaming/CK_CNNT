@@ -10,3 +10,4 @@ node_modules/
 backup/dumps/*.dump
 results/k6-*.csv
 results/*.log.tmp
+docs/build/

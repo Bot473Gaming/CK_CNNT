@@ -38,7 +38,7 @@ Cổng (chỉ 127.0.0.1): nginx 8080, postgres 5433, grafana 3000, prometheus 90
 ## Chạy kiểm thử
 
 ```bash
-.venv/bin/pytest                                # toàn bộ test (cần stack đang chạy)
+.venv/bin/pytest                                # toàn bộ test (cần stack đang chạy). Cảnh báo: test_health_503_when_db_down dừng rồi bật lại postgres
 .venv/bin/pytest tests/test_kt1.py tests/test_kt2.py tests/test_kt3.py   # KT1–KT3, ghi results/kiem-thu.csv
 .venv/bin/python tests/make_test_table.py       # sinh docs/bang-kiem-thu.md
 ```
@@ -51,6 +51,8 @@ Cổng (chỉ 127.0.0.1): nginx 8080, postgres 5433, grafana 3000, prometheus 90
 ./tests/run_load.sh 1000
 MODE=queue ./tests/run_load.sh 500    # phần mở rộng: Redis queue
 .venv/bin/python tests/summarize_load.py        # bảng tổng hợp (thêm tham số kq cho queue)
+.venv/bin/python tests/analyze_status.py        # percentile theo loại request, từ CSV gốc
+.venv/bin/python tests/exp_scale.py             # thí nghiệm: tăng instance/CPU không sửa được race (dừng/bật api2)
 ```
 
 Script dừng nếu nginx không chia tải tới cả hai api. Dữ liệu gốc: `results/k6-<vu>vu-<ts>.csv.gz`, `*-summary.json`, `docker-stats-*.csv`, `consistency.csv`.

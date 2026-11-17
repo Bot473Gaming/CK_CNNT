@@ -7,7 +7,7 @@ latest = {}
 for r in csv.DictReader(open(ROOT / "results" / "kiem-thu.csv")):
     latest[r["kt_id"]] = r
 lines = ["# Bảng kiểm thử nghiệm thu", "",
-         "Nguồn: `results/kiem-thu.csv` (bản ghi mới nhất của mỗi KT; toàn bộ lịch sử chạy nằm trong file CSV).",
+         "Nguồn: `results/kiem-thu.csv` (bản ghi mới nhất của mỗi KT; CSV được tạo lại trước lần chạy cuối nên chỉ chứa lần chạy đó).",
          "Lệnh chạy: `pytest tests/test_kt1.py tests/test_kt2.py tests/test_kt3.py`.", "",
          "| KT | Đầu vào / thao tác | Kết quả mong đợi | Thực tế | Đạt? | Thời điểm (UTC) |", "|---|---|---|---|---|---|"]
 for k, r in latest.items():

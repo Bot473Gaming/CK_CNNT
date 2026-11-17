@@ -4,7 +4,7 @@
 Đầu giờ đăng ký, nhiều sinh viên cùng gửi request. Hai nguồn nghẽn khác nhau:
 1. Nghẽn thông lượng chung (CPU nginx/api, pool kết nối, IOPS ghi).
 2. Nghẽn tranh chấp trên một học phần "hot": mọi ghi qua một row lock của `courses`.
-Tăng CPU/replica chỉ xử lý được nghẽn loại 1, không sửa lỗi nhất quán và không làm row lock nhanh hơn.
+Tăng CPU/replica chỉ xử lý được nghẽn loại 1, không sửa lỗi nhất quán và không làm row lock nhanh hơn. Đã đo: cơ chế check-then-act vẫn bán vượt chỗ ở cả 1 instance, 2 instance và 2 instance × 2 CPU (`docs/co-che-ghi.md`, `results/scale-vs-race.csv`).
 
 ## Ba phương án
 
@@ -15,7 +15,10 @@ Tăng CPU/replica chỉ xử lý được nghẽn loại 1, không sửa lỗi n
 | C. Hàng đợi (Redis) | API nhận yêu cầu, trả 202 kèm ticket, worker ghi tuần tự | Làm phẳng đỉnh, công bằng theo thứ tự đến | Thêm thành phần, độ trễ, cần hạ tầng; phức tạp (xem phần mở rộng) |
 
 ## Lựa chọn
-Chọn **A + B**: giữ `limit_req` làm lưới an toàn (đã đo ở `docs/do-hieu-nang.md`) và áp dụng chia khung giờ như biện pháp chính. Lý do dựa trên số đo: ở mức 500 và 1.000 VU, phần lớn request vượt ngưỡng 200 r/s bị 429 trong khi p95 của phần còn lại vẫn ổn, nghĩa là hệ thống tự bảo vệ nhưng từ chối nhiều SV; chia khung giờ giảm tải đến trước khi chạm ngưỡng đó. Hàng đợi (C) là phần mở rộng tự chọn (`docs/so-sanh-queue.md` nếu thực hiện).
+Chọn **A + B**: giữ `limit_req` làm lưới an toàn (đã đo ở `docs/do-hieu-nang.md`) và áp dụng chia khung giờ như biện pháp chính. Lý do dựa trên số đo: ở mức 500 và 1.000 VU, 79,5% và 89,0% request đăng ký bị 429 và không có 5xx, nghĩa là hệ thống tự bảo vệ nhưng từ chối nhiều SV. Phần được phục vụ vẫn chậm đi rõ ở 1.000 VU (GET p95 45,1 ms ở 500 VU lên 192,8 ms; POST 409 p95 28,3 lên 292,9 ms; `docs/do-hieu-nang-theo-status.md`). Chia khung giờ giảm tải đến trước khi chạm ngưỡng đó. Hàng đợi (C) là phần mở rộng tự chọn (đã thực hiện và đo, xem `docs/so-sanh-queue.md`).
+
+## Lưu ý về `limit_req`
+`limit_req_zone` khoá theo `$binary_remote_addr` (IP client). Nếu sinh viên đi qua NAT của trường, tất cả dùng chung một IP và chung một hạn mức 200 r/s; khi triển khai thật cần khoá theo định danh khác hoặc đặt hạn mức theo IP nguồn thực.
 
 ## Sao lưu
 `backup/backup.sh` (pg_dump -Fc) và `backup/restore.sh` (khôi phục vào `registration_restore`, so số dòng 3 bảng). Chạy mẫu: `results/backup-*.log` — số dòng khớp (MATCH). Đề xuất vận hành: dump trước giờ mở đăng ký và ngay sau khi đóng; giữ volume `pgdata`.

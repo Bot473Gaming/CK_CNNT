@@ -13,3 +13,6 @@ REDIS_URL = os.getenv("REDIS_URL", "")
 QUEUE_KEY = "reg:queue"
 TICKET_TTL_S = 600
 WORKER_CONCURRENCY = int(os.getenv("WORKER_CONCURRENCY", "4"))
+QUEUE_PROCESSING_KEY = "reg:processing"
+QUEUE_MAX_DEPTH = int(os.getenv("QUEUE_MAX_DEPTH", "10000"))
+RETRY_BACKOFF_S = float(os.getenv("RETRY_BACKOFF_S", "0.5"))

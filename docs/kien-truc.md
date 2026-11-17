@@ -20,7 +20,7 @@ Xem `docs/diagrams/mang.png` (mạng), `docs/diagrams/luong-dang-ky.png` (luồn
 
 Thành phần: nginx (chia tải, giới hạn tốc độ) -> 2 instance FastAPI (mỗi cái 1 worker, pool 5–20 kết nối) -> 1 PostgreSQL. Prometheus + Grafana giám sát; redis dành cho phần mở rộng.
 
-Tiến trình xử lý một request đăng ký: nginx nhận và kiểm `limit_req`; chọn api theo round-robin; FastAPI validate body; mượn một kết nối từ pool; mở transaction; INSERT vào `registrations` (UNIQUE chặn trùng); UPDATE `courses` với điều kiện `seats_left > 0`; COMMIT hoặc ROLLBACK; trả mã HTTP (201, 200, 409, 404, 422).
+Tiến trình xử lý một request đăng ký: nginx nhận và kiểm `limit_req`; chọn api theo round-robin; FastAPI validate body; mượn một kết nối từ pool; mở transaction; INSERT vào `registrations` (UNIQUE chặn trùng); UPDATE `courses` với điều kiện `seats_left > 0`; COMMIT hoặc ROLLBACK; trả mã HTTP (201, 200, 409, 404, 422; thêm 429 từ nginx, 503 khi DB lỗi, 202 ở chế độ queue).
 
 ## 4. Lựa chọn giải pháp
 | Quyết định | Chọn | Thay thế đã xét | Lý do |

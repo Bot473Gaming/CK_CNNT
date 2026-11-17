@@ -23,14 +23,20 @@ Công cụ: `docs/tinh_tai.py` (có test `tests/test_tinh_tai.py`). Số đo l�
 
 1. Mỗi sinh viên ở kịch bản B phát 3 / 30 = 0,1 req/s. Mỗi VU của k6 phát 386,0 / 100 = 3,86 req/s, gấp 3,86 / 0,1 = 38,6 lần.
 2. Tải đã đo không lỗi (386,0 req/s) tương đương nhu cầu của 386,0 / 0,1 = 3.860 sinh viên ở cường độ kịch bản B.
-3. Tỷ lệ so với kịch bản B: 386,0 / 300 = 1,29. Tải B nằm trong vùng đã đo và còn dư khoảng 29%.
+3. Tỷ lệ so với kịch bản B: 386,0 / 300 = 1,29. Về số request/giây, tải B nằm trong vùng đã đo với dư khoảng 29%, nhưng xem giới hạn của phép so sánh ở mục 3a.
 4. Đăng ký ở B là 100 req/s, thấp hơn ngưỡng `limit_req` 200 r/s nên không bị 429.
 5. Số instance theo `required_instances(300, 193)`: lấy năng lực mỗi instance tối thiểu là 386,0 / 2 = 193 req/s (cận dưới, vì CPU api mới 19%); 300 × (1 + 0,3) / 193 = 2,02, làm tròn lên 3 instance. Số đo thực tế cho thấy 2 instance đủ ở vùng 386 req/s, nên 3 là mức dự phòng, chưa được kiểm chứng ở tải cao hơn.
+
+## 3a. Giới hạn của phép so sánh
+- Lần đo 100 VU chỉ có 100 lần commit thành công (201), tất cả trong khoảng 1 s đầu; 11141 / 11601 = 96% lượt đăng ký đi đường 409 (INSERT, UPDATE không có dòng, rollback), nhẹ hơn đường commit.
+- Kịch bản B cần khoảng 3.000 lần ghi thành công trong 30 s (100 lần/s), nên đường commit chưa bao giờ được đo ở tốc độ ổn định đó. Kết luận "B nằm trong vùng đã đo" chỉ đúng với tải request/giây ở đường nhẹ.
+- Để khẳng định cho đường commit cần chạy lại với capacity ≥ 3.000 hoặc nhiều học phần; chưa làm.
+- Độ trễ POST 201 đã đo: p95 150,1 ms ở 100 VU (`docs/do-hieu-nang-theo-status.md`).
 
 ## 4. Suy rộng có điều kiện tới 3.000 SV
 `extrapolate(386,0; 100; 3.000)` = 386,0 × 3.000 / 100 = 11.580 req/s. Đây là trường hợp cực đoan: mọi SV thao tác liên tục như một VU (3,86 req/s mỗi người). Con số này gấp 11.580 / 3.630,5 = 3,2 lần mức cao nhất đã phục vụ ở 1.000 VU (3.630,5 req/s, trong đó 89% đăng ký bị 429, p99 444,8 ms). Vì vậy:
 
-- Kịch bản A và B: nằm trong vùng đã đo nên kết luận có cơ sở (với điều kiện giả định G1 đúng).
+- Kịch bản A và B: về số request/giây nằm trong vùng đã đo, nhưng đường commit chưa được đo ở tốc độ B (xem 3a) và còn phụ thuộc giả định G1; kết luận chỉ là khả năng, chưa phải bằng chứng.
 - Trường hợp mọi SV bấm liên tục: không có số đo hỗ trợ, và đây là điều hệ thống không chứng minh được; biện pháp phải dựa vào `limit_req` và chia khung giờ (`docs/giai-phap-qua-tai.md`).
 
 ## 5. Giới hạn suy rộng

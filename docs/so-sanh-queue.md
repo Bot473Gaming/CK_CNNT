@@ -20,12 +20,28 @@ Thành phần được thay: đường ghi. Phương án gốc (`mode=atomic`): 
 
 Cách tính "được nhận": vòng lặp = Tổng req / 2 (queue: 500 VU = 112472 / 2 = 56236; 1000 VU = 221930 / 2 = 110965); được nhận = vòng lặp − 429 (500 VU: 56236 − 44342 = 11894; 1000 VU: 110965 − 98865 = 12100), khớp số 202 đếm bởi k6. Thời gian xả hàng đợi sau khi tải kết thúc: 2 s (100 VU), 1 s (500 VU), 1 s (1000 VU) — `results/kq-*-drain.txt`.
 
+## Độ trễ theo loại request (từ dữ liệu gốc, `docs/do-hieu-nang-theo-status.md`)
+
+Percentile gộp trộn cả phản hồi 429 (p50 0,2 ms) nên không so sánh được giữa hai phương án (tỷ lệ 429 khác nhau). So sánh đúng là POST được nhận bởi API:
+
+| VU | atomic: POST được nhận (201/200/409) p95 / p99 (ms) | queue: POST 202 p95 / p99 (ms) | atomic: GET p95 | queue: GET p95 |
+|---|---|---|---|---|
+| 100 | 409: 31,1 / 42,6 | 27,0 / 124,3 | 18,0 | 26,8 |
+| 500 | 409: 28,3 / 106,7 | 55,1 / 1121,8 | 45,1 | 91,8 |
+| 1000 | 409: 292,9 / 1206,0 | 69,8 / 265,2 | 192,8 | 215,1 |
+
 ## Nhận xét
-1. Cả hai phương án đều không có lỗi 5xx và đều giữ đúng chỉ tiêu (registered = 100) ở cả 3 mức.
-2. Ở cùng nginx `limit_req` 200 r/s, lượng đăng ký được nhận gần như bằng nhau (khoảng 200 r/s), nên DB chưa bị đẩy tới giới hạn ở cả hai phương án. Vì thế hàng đợi không có cơ hội thể hiện lợi thế làm phẳng đỉnh.
-3. Độ trễ không cải thiện rõ: p95 của queue cao hơn ở 100 và 500 VU (62,7 so với 20,7 ms) và ở 1000 VU (113,9 so với 93,9 ms); p99 của queue thấp hơn ở 1000 VU (386,3 so với 444,8 ms) nhưng cao hơn ở 100 và 500 VU. Mỗi cấu hình chỉ chạy một lần, chênh lệch nhỏ có thể là nhiễu của máy dùng chung; không đủ cơ sở kết luận bên nào nhanh hơn.
-4. Đánh đổi chức năng: queue trả 202 chứ không trả kết quả cuối, SV phải hỏi lại ticket; thêm hai thành phần (Redis, worker) cần vận hành và giám sát.
-5. Hàng đợi xử lý kịp: sau khi tải dừng chỉ mất 1–2 s để hết hàng.
+1. Cả hai phương án không có lỗi 5xx và giữ đúng chỉ tiêu (registered = 100) ở cả 3 mức.
+2. Ở cùng nginx `limit_req` 200 r/s, lượng đăng ký được nhận gần như bằng nhau (khoảng 200 r/s), nên DB chưa bị đẩy tới giới hạn ở cả hai phương án và hàng đợi không có cơ hội thể hiện lợi thế làm phẳng đỉnh.
+3. Độ trễ POST: ở 1000 VU, queue phản hồi nhanh hơn rõ (p95 69,8 so với 292,9 ms; p99 265,2 so với 1206,0 ms) vì API chỉ đẩy vào Redis rồi trả 202. Ở 100 VU hai bên tương đương (p95 27,0 so với 31,1 ms); ở 500 VU queue chậm hơn (p95 55,1 so với 28,3 ms; p99 1121,8 so với 106,7 ms). Mỗi cấu hình chỉ chạy một lần trên máy dùng chung nên chênh lệch nhỏ có thể là nhiễu.
+4. Phải đọc 202 cho đúng: nó chỉ xác nhận đã xếp hàng, chưa phải kết quả đăng ký. SV phải hỏi lại `GET /tickets/{id}`; GET đó ở queue chậm hơn atomic ở cả 3 mức.
+5. Sau khi tải dừng hàng đợi hết trong khoảng 1–2 s (`results/kq-*-drain.txt`). Số này là xấp xỉ: script đo đến khi `LLEN reg:queue = 0` (cộng 1 s chờ), chưa đo đến khi mọi ticket hết `PENDING`.
+
+## Độ bền và giới hạn của phương án queue
+- Job được chuyển sang `reg:processing` bằng `BLMOVE` và chỉ bị xoá sau khi ticket có kết quả; worker khởi động lại sẽ đưa job dở dang quay lại hàng đợi (giả định chỉ một container worker). Chạy lại job đã commit là an toàn nhưng ticket khi đó có thể là DUPLICATE thay vì CREATED.
+- Lỗi tạm thời của DB: job được xếp lại và thử lại sau 0,5 s; lỗi khác đặt ticket `ERROR`. Đã kiểm thử ở mức đơn vị (`tests/test_robustness.py`).
+- Redis bật `appendonly yes` với volume `redisdata`; tuy vậy chưa kiểm chứng việc khôi phục sau khi Redis chết giữa chừng.
+- Độ sâu hàng đợi giới hạn `QUEUE_MAX_DEPTH` (mặc định 10.000); đầy thì API trả `503 {"status":"QUEUE_FULL"}`. Ticket có TTL 600 s tính từ lúc xếp hàng.
 
 ## Kết luận
-Với quy mô lab (100 chỗ, ngưỡng 200 r/s), giữ `atomic` + `limit_req` + chia khung giờ là lựa chọn đơn giản và đủ. Hàng đợi chỉ có lý khi tốc độ ghi vào một học phần vượt khả năng của DB; điều này chưa đo được vì nginx đã chặn trước. Để kiểm chứng cần bỏ hoặc nâng `limit_req` rồi đo lại; chưa làm.
+Với quy mô lab (100 chỗ, ngưỡng 200 r/s), `atomic` + `limit_req` + chia khung giờ là lựa chọn đơn giản và đủ. Queue cho POST nhanh hơn ở 1000 VU nhưng thêm Redis, worker và phải hỏi lại kết quả. Hàng đợi chỉ có lý khi tốc độ ghi vào một học phần vượt khả năng của DB; điều này chưa đo được vì nginx đã chặn trước. Kiểm chứng cần bỏ hoặc nâng `limit_req` rồi đo lại; chưa làm.

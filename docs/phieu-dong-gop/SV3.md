@@ -19,6 +19,8 @@ Schema, ràng buộc, role, dữ liệu giả, hai cơ chế ghi (naive và atom
 - Docker tạo thư mục thay vì file khi mount file chưa tồn tại: tạo file trước khi chạy.
 - Kiểm tra độ nhạy: bỏ `AND seats_left > 0` làm KT2 thất bại; `CHECK` của DB chặn số âm (API trả 500), chứng minh cả hai lớp bảo vệ có tác dụng.
 
+- Worker queue mất job khi crash: chuyển sang `BLMOVE` + ack bằng `LREM`, retry lỗi tạm thời, Redis `appendonly`.
+
 ## Câu có thể bị hỏi
 - Vì sao INSERT trước rồi UPDATE sau? Đổi thứ tự thì sao?
 - Nếu `seats_left > 0` nhưng hai transaction cùng UPDATE, ai thắng? (khoá hàng, yêu cầu sau thấy giá trị mới)
