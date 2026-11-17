@@ -89,7 +89,9 @@ def create_app() -> FastAPI:
         if mode == "naive":
             if not config.ENABLE_NAIVE:
                 raise HTTPException(status_code=403, detail="naive mode disabled")
-            coro = register_naive(pool, body.student_id, body.course_id, idempotency_key)
+            coro = register_naive(
+                pool, body.student_id, body.course_id, idempotency_key, config.NAIVE_DELAY_MS
+            )
         else:
             coro = register_atomic(pool, body.student_id, body.course_id, idempotency_key)
         result = await guarded(coro)

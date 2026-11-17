@@ -22,3 +22,21 @@ async def pool():
     yield p
     await p.close()
 ADMIN_HEADERS = {"X-Admin-Token": os.getenv("ADMIN_TOKEN", "lab-admin-token")}
+
+
+@pytest.fixture
+async def api():
+    import httpx
+    async with httpx.AsyncClient(base_url=API_URL, timeout=30,
+                                 limits=httpx.Limits(max_connections=600)) as c:
+        yield c
+
+
+@pytest.fixture
+def fresh_course(api):
+    async def _make(capacity: int, course_id: int = 2) -> int:
+        r = await api.post("/admin/reset", params={"course_id": course_id, "capacity": capacity},
+                           headers=ADMIN_HEADERS)
+        assert r.status_code == 200
+        return course_id
+    return _make
