@@ -1,0 +1,23 @@
+# Phiếu đóng góp cá nhân — SV1 (Thiết kế kiến trúc và giả định tải)
+Họ tên: ........  Mã SV: ........
+
+## Nhiệm vụ
+Thiết kế kiến trúc, đặt giả định tải, tính 2+ kịch bản đồng thời, xác định điểm nghẽn, đề xuất giải pháp quá tải, bảng IP/quyền, suy rộng 3.000 SV.
+
+## File tạo ra
+- `docs/kien-truc.md`, `docs/tinh_tai.py`, `tests/test_tinh_tai.py`, `docs/tinh-tai.md`
+- `docs/diagrams/gen.py` và 4 sơ đồ: `luong-dang-ky`, `mang`, `csdl`, `race` (.drawio, .svg, .png)
+- `docs/bang-ip-quyen.md`, `docs/giai-phap-qua-tai.md`
+
+## Bằng chứng
+- `pytest tests/test_tinh_tai.py`: 5 test PASS (kịch bản A = 15,0 req/s; B = 300,0 req/s; `required_instances(300,120) = 4`).
+- Bảng suy rộng có điều kiện trong `docs/tinh-tai.md` dùng số đo thật từ `results/`.
+
+## Lỗi đã xử lý
+- Sơ đồ bị cắt khi xuất PNG bằng công cụ hệ thống: xuất bằng trình duyệt theo đúng kích thước SVG.
+- Chữ tràn khung trong sơ đồ race: rút gọn nội dung, tăng cỡ khung.
+- Phát hiện nginx giữ IP cũ của api2 làm toàn bộ tải rơi vào api1 (xem `docs/nhat-ky-loi.md`): xác định ảnh hưởng đến số đo, yêu cầu chạy lại.
+
+## Câu có thể bị hỏi
+- Vì sao chọn kịch bản B (30 s) và hệ số 3 request/SV? Nếu 5 request/SV thì tải đổi thế nào? (3000×5/30 = 500 req/s)
+- Số đo local khác gì hệ thống thật?

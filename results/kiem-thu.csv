@@ -1,31 +1,6 @@
 timestamp_iso,kt_id,inputs,expected,actual,passed
-2026-11-17T04:19:11.059+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:19:13.618+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:19:16.207+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x2, 429x0; registered=2",PASS
-2026-11-17T04:19:16.281+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:19:16.521+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
-2026-11-17T04:19:54.775+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:19:59.079+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:20:03.255+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x1, 429x0; registered=1",FAIL
-2026-11-17T04:20:03.353+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:20:03.577+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
-2026-11-17T04:20:26.270+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:20:28.905+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:20:33.311+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x28, 429x0; registered=28",PASS
-2026-11-17T04:20:33.385+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:20:33.666+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
-2026-11-17T04:20:38.238+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:20:40.780+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:20:44.833+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x27, 429x0; registered=27",PASS
-2026-11-17T04:20:44.907+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:20:45.186+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
-2026-11-17T04:20:49.744+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:20:52.356+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:20:57.837+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x29, 429x0; registered=29",PASS
-2026-11-17T04:20:57.906+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:20:58.151+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
-2026-11-17T04:21:21.376+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
-2026-11-17T04:21:24.214+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x499, 429x0; registered=1, seats_left=0",PASS
-2026-11-17T04:21:28.039+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x18, 429x0; registered=18",PASS
-2026-11-17T04:21:28.117+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
-2026-11-17T04:21:28.409+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS
+2026-11-17T04:37:06.098+00:00,KT1,capacity=5; POST /register student=1,"201, seats_left=4, registered=1","201, seats_left=4, registered=1",PASS
+2026-11-17T04:37:07.922+00:00,KT2-atomic,"capacity=1; 500 concurrent distinct students, mode=atomic",exactly one 201; registered=1; seats_left=0,"201x1, 409x430, 429x69; registered=1, seats_left=0",PASS
+2026-11-17T04:37:10.898+00:00,KT2-naive,"capacity=1; 500 concurrent distinct students, mode=naive",oversell: registered > capacity (đối chứng),"201x19, 429x0; registered=19",PASS
+2026-11-17T04:37:10.921+00:00,KT3-retry,student=3 gửi lại cùng request + Idempotency-Key,201 rồi 200; registered=1; seats_left=4,"201 rồi 200; registered=1, seats_left=4",PASS
+2026-11-17T04:37:11.071+00:00,KT3-parallel,student=9 gửi 50 request song song,"201x1, 200x49; registered=1; seats_left=9","201x1, 200x49; registered=1, seats_left=9",PASS

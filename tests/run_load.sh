@@ -8,6 +8,10 @@ TS=$(date +%Y%m%dT%H%M%S)
 PREFIX="results/k6-${VU}vu-${TS}"
 TOKEN="${ADMIN_TOKEN:-lab-admin-token}"
 
+# Tiền điều kiện: nginx phải chia tải tới cả api1 và api2 (nginx giữ IP cũ nếu api bị tạo lại -> docker compose restart nginx)
+SEEN=$(for _ in $(seq 1 30); do curl -fsS localhost:8080/health; echo; done | grep -o '"instance":"api[12]"' | sort -u | wc -l | tr -d ' ')
+if [ "$SEEN" != "2" ]; then echo "ABORT: nginx chỉ chia tải tới $SEEN instance. Chạy: docker compose restart nginx" >&2; exit 1; fi
+
 curl -fsS -X POST -H "X-Admin-Token: $TOKEN" "localhost:8080/admin/reset?course_id=1&capacity=100" >/dev/null
 
 STATS="results/docker-stats-${VU}vu-${TS}.csv"
