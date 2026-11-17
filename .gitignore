@@ -8,3 +8,5 @@ node_modules/
 .venv/
 
 backup/dumps/*.dump
+results/k6-*.csv
+results/*.log.tmp
