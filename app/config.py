@@ -1,0 +1,9 @@
+import os
+
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://app_rw:app_rw_pw@localhost:5433/registration")
+ENABLE_NAIVE = os.getenv("ENABLE_NAIVE", "0") == "1"
+ENABLE_ADMIN = os.getenv("ENABLE_ADMIN", "1") == "1"
+INSTANCE = os.getenv("INSTANCE", "local")
+POOL_MIN = int(os.getenv("POOL_MIN", "5"))
+POOL_MAX = int(os.getenv("POOL_MAX", "20"))
+REQUEST_TIMEOUT_S = float(os.getenv("REQUEST_TIMEOUT_S", "5"))
