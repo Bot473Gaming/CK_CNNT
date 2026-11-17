@@ -1,4 +1,5 @@
 import asyncio
+import hmac
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -105,9 +106,16 @@ def create_app() -> FastAPI:
         return c
 
     @app.post("/admin/reset")
-    async def admin_reset(request: Request, course_id: int, capacity: int = Query(gt=-1)):
-        if not config.ENABLE_ADMIN:
+    async def admin_reset(
+        request: Request,
+        course_id: int,
+        capacity: int = Query(gt=-1),
+        x_admin_token: str = Header(""),
+    ):
+        if not config.ENABLE_ADMIN or not config.ADMIN_TOKEN:
             raise HTTPException(status_code=403, detail="admin disabled")
+        if not hmac.compare_digest(x_admin_token, config.ADMIN_TOKEN):
+            raise HTTPException(status_code=401, detail="invalid admin token")
         await guarded(reset_course(request.app.state.pool, course_id, capacity))
         return {"course_id": course_id, "capacity": capacity}
 

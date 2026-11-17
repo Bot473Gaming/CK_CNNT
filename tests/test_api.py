@@ -5,7 +5,7 @@ import uuid
 import httpx
 import pytest
 
-from conftest import API_URL
+from conftest import ADMIN_HEADERS, API_URL
 
 COURSE = 2
 
@@ -13,7 +13,7 @@ COURSE = 2
 @pytest.fixture
 async def client():
     async with httpx.AsyncClient(base_url=API_URL, timeout=10) as c:
-        r = await c.post("/admin/reset", params={"course_id": COURSE, "capacity": 1})
+        r = await c.post("/admin/reset", params={"course_id": COURSE, "capacity": 1}, headers=ADMIN_HEADERS)
         assert r.status_code == 200
         yield c
 
@@ -52,7 +52,7 @@ async def test_invalid_body_422(client):
 
 
 async def test_key_reused_422(client):
-    await client.post("/admin/reset", params={"course_id": COURSE, "capacity": 5})
+    await client.post("/admin/reset", params={"course_id": COURSE, "capacity": 5}, headers=ADMIN_HEADERS)
     k = str(uuid.uuid4())
     h = {"Idempotency-Key": k}
     assert (await client.post("/register", json={"student_id": 1, "course_id": COURSE}, headers=h)).status_code == 201
@@ -86,3 +86,12 @@ async def test_health_503_when_db_down(client):
                     break
             except httpx.HTTPError:
                 pass
+
+
+async def test_admin_reset_requires_token(client):
+    r = await client.post("/admin/reset", params={"course_id": COURSE, "capacity": 1})
+    assert r.status_code == 401
+    r = await client.post(
+        "/admin/reset", params={"course_id": COURSE, "capacity": 1}, headers={"X-Admin-Token": "wrong"}
+    )
+    assert r.status_code == 401

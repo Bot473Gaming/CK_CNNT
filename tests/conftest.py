@@ -21,3 +21,4 @@ async def pool():
     p = await asyncpg.create_pool(APP_DSN, min_size=5, max_size=30)
     yield p
     await p.close()
+ADMIN_HEADERS = {"X-Admin-Token": os.getenv("ADMIN_TOKEN", "lab-admin-token")}
