@@ -1,0 +1,5 @@
+2026-11-17T04:15:27Z backup ok: backup/dumps/registration-20261117T111527.dump (   19721 bytes)
+NOTICE:  database "registration_restore" does not exist, skipping
+2026-11-17T04:15:28Z students source=3000 restored=3000 MATCH
+2026-11-17T04:15:28Z courses source=2 restored=2 MATCH
+2026-11-17T04:15:28Z registrations source=0 restored=0 MATCH
