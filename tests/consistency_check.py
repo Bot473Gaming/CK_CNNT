@@ -9,7 +9,10 @@ from pathlib import Path
 
 import asyncpg
 
-DSN = os.getenv("ADMIN_DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/registration")
+from envload import load_env
+
+load_env()
+DSN = os.environ["ADMIN_DATABASE_URL"]
 OUT = Path(__file__).resolve().parent.parent / "results" / "consistency.csv"
 
 

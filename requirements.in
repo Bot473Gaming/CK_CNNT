@@ -5,3 +5,4 @@ prometheus-fastapi-instrumentator
 pytest
 pytest-asyncio
 httpx
+redis

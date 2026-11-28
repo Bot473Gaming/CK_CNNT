@@ -20,8 +20,7 @@ CREATE TABLE registrations (
     CONSTRAINT uq_student_course UNIQUE (student_id, course_id)
 );
 
-CREATE ROLE app_rw LOGIN PASSWORD 'app_rw_pw';
-CREATE ROLE backup_ro LOGIN PASSWORD 'backup_ro_pw';
+-- Role app_rw và backup_ro được tạo bởi db/00-roles.sh (mật khẩu lấy từ .env).
 
 GRANT SELECT ON students, courses, registrations TO app_rw;
 GRANT INSERT, DELETE ON registrations TO app_rw;

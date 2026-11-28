@@ -20,7 +20,7 @@ Toàn bộ chạy bằng Docker Compose trên một máy (project `dkhp`). IP c�
 | api2 | app .12, data .12 | 8000 | 1 CPU / 512 MB | Bản sao của api1 |
 | postgres 16 | data .10 | 5432 (host 5433) | 2 CPU / 1 GB | CSDL chính, volume `pgdata` |
 | worker | app .15, data .13 | không mở cổng | 1 CPU / 512 MB | Tiêu thụ hàng đợi Redis (`mode=queue`), 4 consumer, ghi bằng `register_atomic` |
-| redis 7 | app .13 | 6379 | mặc định | Hàng đợi cho phần mở rộng; `appendonly yes`, volume `redisdata` |
+| redis 7 (`requirepass`) | app .13 | 6379 | mặc định | Hàng đợi cho phần mở rộng; `appendonly yes`, volume `redisdata` |
 | prometheus | app .14, mon .10 | 9090 | mặc định | Thu `/metrics` của api1, api2 mỗi 5 s |
 | grafana | mon .11 | 3000 | mặc định | Dashboard (xem ẩn danh, quyền Viewer) |
 
@@ -35,4 +35,4 @@ Toàn bộ chạy bằng Docker Compose trên một máy (project `dkhp`). IP c�
 | Role `postgres` (superuser) | Khởi tạo schema, sao lưu/khôi phục, kiểm tra nhất quán | Không dùng trong api |
 | Mạng edge | Chỉ thấy nginx | Không thấy postgres (postgres chỉ ở mạng data) |
 
-Ghi chú bảo mật (môi trường lab, dữ liệu giả): mật khẩu role và token admin mặc định nằm trong repo; cổng host đều bind 127.0.0.1; không có xác thực người dùng cuối vì ngoài phạm vi đề (xem `docs/nhat-ky-loi.md`).
+Ghi chú bảo mật (môi trường lab, dữ liệu giả): mật khẩu role, token admin, mật khẩu Redis và Grafana admin lấy từ `.env` (không commit; `.env.example` là mẫu), role DB tạo bởi `db/00-roles.sh`; Redis bật `requirepass`; cổng host đều bind 127.0.0.1; không có xác thực người dùng cuối vì ngoài phạm vi đề (xem `docs/nhat-ky-loi.md`).

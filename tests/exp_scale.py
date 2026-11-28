@@ -8,10 +8,15 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import os
+
 import httpx
 
-API = "http://localhost:8080"
-HDR = {"X-Admin-Token": "lab-admin-token"}
+from envload import load_env
+
+load_env()
+API = os.getenv("API_URL", "http://localhost:8080")
+HDR = {"X-Admin-Token": os.environ["ADMIN_TOKEN"]}
 OUT = Path(__file__).resolve().parent.parent / "results" / "scale-vs-race.csv"
 N, TRIALS = 500, 3
 

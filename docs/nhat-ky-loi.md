@@ -10,4 +10,4 @@
 | 6 | SV4 | Dashboard Grafana cho thấy chỉ api1 nhận tải, api2 ~0 req/s | nginx phân giải DNS một lần khi khởi động; api bị tạo lại (đổi IP) nhưng nginx không restart nên upstream api2 chết, nginx chuyển hết sang api1 | Bỏ lần đo đó; `run_load.sh` kiểm tra 30 lần `/health` phải thấy cả api1 và api2, nếu không thì dừng; `docker compose restart nginx`; đo lại 3 mức | `docs/diagrams/grafana-load.png` (đoạn 11:28–11:31 chỉ api1), `tests/run_load.sh` |
 | 7 | SV2 | Prometheus đa worker trả số không nhất quán | Mỗi worker uvicorn có registry riêng; `/metrics` do worker ngẫu nhiên phục vụ | Chuyển còn 1 worker mỗi instance (đã giới hạn 1 CPU), đo lại | `app/Dockerfile` |
 
-Giới hạn đã biết (ghi nhận, không sửa): token admin mặc định và mật khẩu role DB là dữ liệu lab; `mode=naive` bật có chủ đích để demo race; `student_id` lấy từ body, không có xác thực người dùng (ngoài phạm vi đề).
+Giới hạn đã biết (ghi nhận, không sửa): mật khẩu/token là giá trị lab sinh ngẫu nhiên trong `.env` (không commit); `mode=naive` bật có chủ đích để demo race; `student_id` lấy từ body, không có xác thực người dùng (ngoài phạm vi đề).

@@ -27,13 +27,14 @@ Dịch vụ đăng ký học phần mẫu cho 3.000 sinh viên: FastAPI + Postgr
 ## Dựng lại
 
 ```bash
+cp .env.example .env                # đổi mật khẩu/token; compose báo lỗi nếu thiếu biến. .env nằm trong .gitignore
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 docker compose up -d --build
 docker compose restart nginx        # bắt buộc nếu api bị tạo lại: nginx giữ IP cũ của api
 curl -s localhost:8080/health       # chạy vài lần: phải thấy cả api1 và api2
 ```
 
-Cổng (chỉ 127.0.0.1): nginx 8080, postgres 5433, grafana 3000, prometheus 9090. Xoá sạch dữ liệu: `docker compose down -v`.
+Cổng (chỉ 127.0.0.1): nginx 8080, postgres 5433, grafana 3000, prometheus 9090. Xoá sạch dữ liệu: `docker compose down -v`. Role DB được tạo từ `.env` bởi `db/00-roles.sh` chỉ khi volume `pgdata` còn trống: đổi mật khẩu trong `.env` thì phải `down -v`. pytest và `tests/run_load.sh` tự đọc `.env` (`tests/envload.py`). Redis có `requirepass`; vào CLI: `docker compose exec -e REDISCLI_AUTH=<REDIS_PASSWORD> redis redis-cli`.
 
 ## Chạy kiểm thử
 
@@ -83,4 +84,4 @@ Script dừng nếu nginx không chia tải tới cả hai api. Dữ liệu gố
 
 ## Giới hạn
 
-Số đo chạy trên một máy, k6 và hệ thống dùng chung tài nguyên; không khẳng định khả năng chịu tải của 3.000 sinh viên thật (xem `docs/tinh-tai.md`). Mật khẩu và token trong repo là dữ liệu lab. Chưa có xác thực người dùng cuối.
+Số đo chạy trên một máy, k6 và hệ thống dùng chung tài nguyên; không khẳng định khả năng chịu tải của 3.000 sinh viên thật (xem `docs/tinh-tai.md`). Mật khẩu và token nằm trong `.env` (không commit); `.env.example` chỉ có giá trị mẫu. Chưa có xác thực người dùng cuối.
