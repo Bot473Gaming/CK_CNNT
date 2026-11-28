@@ -1,6 +1,6 @@
 # Giả định tải, tính toán và suy rộng (SV1)
 
-Công cụ: `docs/tinh_tai.py` (có test `tests/test_tinh_tai.py`). Số đo lấy từ `docs/do-hieu-nang.md`.
+Công cụ: `docs/thiet-ke/tinh_tai.py` (có test `tests/test_tinh_tai.py`). Số đo lấy từ `docs/do-luong/do-hieu-nang.md`.
 
 ## 1. Đầu vào (giả định)
 | Tham số | Giá trị | Ghi chú |
@@ -31,13 +31,13 @@ Công cụ: `docs/tinh_tai.py` (có test `tests/test_tinh_tai.py`). Số đo l�
 - Lần đo 100 VU chỉ có 100 lần commit thành công (201), tất cả trong khoảng 1 s đầu; 11141 / 11601 = 96% lượt đăng ký đi đường 409 (INSERT, UPDATE không có dòng, rollback), nhẹ hơn đường commit.
 - Kịch bản B cần khoảng 3.000 lần ghi thành công trong 30 s (100 lần/s), nên đường commit chưa bao giờ được đo ở tốc độ ổn định đó. Kết luận "B nằm trong vùng đã đo" chỉ đúng với tải request/giây ở đường nhẹ.
 - Để khẳng định cho đường commit cần chạy lại với capacity ≥ 3.000 hoặc nhiều học phần; chưa làm.
-- Độ trễ POST 201 đã đo: p95 150,1 ms ở 100 VU (`docs/do-hieu-nang-theo-status.md`).
+- Độ trễ POST 201 đã đo: p95 150,1 ms ở 100 VU (`docs/do-luong/do-hieu-nang-theo-status.md`).
 
 ## 4. Suy rộng có điều kiện tới 3.000 SV
 `extrapolate(386,0; 100; 3.000)` = 386,0 × 3.000 / 100 = 11.580 req/s. Đây là trường hợp cực đoan: mọi SV thao tác liên tục như một VU (3,86 req/s mỗi người). Con số này gấp 11.580 / 3.630,5 = 3,2 lần mức cao nhất đã phục vụ ở 1.000 VU (3.630,5 req/s, trong đó 89% đăng ký bị 429, p99 444,8 ms). Vì vậy:
 
 - Kịch bản A và B: về số request/giây nằm trong vùng đã đo, nhưng đường commit chưa được đo ở tốc độ B (xem 3a) và còn phụ thuộc giả định G1; kết luận chỉ là khả năng, chưa phải bằng chứng.
-- Trường hợp mọi SV bấm liên tục: không có số đo hỗ trợ, và đây là điều hệ thống không chứng minh được; biện pháp phải dựa vào `limit_req` và chia khung giờ (`docs/giai-phap-qua-tai.md`).
+- Trường hợp mọi SV bấm liên tục: không có số đo hỗ trợ, và đây là điều hệ thống không chứng minh được; biện pháp phải dựa vào `limit_req` và chia khung giờ (`docs/thiet-ke/giai-phap-qua-tai.md`).
 
 ## 5. Giới hạn suy rộng
 - Một máy chạy cả k6, nginx, api, postgres: tài nguyên dùng chung; số đo không phải năng lực của máy chủ riêng.

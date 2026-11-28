@@ -1,4 +1,4 @@
-"""Tổng hợp summary k6 + docker stats thành bảng markdown (docs/do-hieu-nang-bang.md)."""
+"""Tổng hợp summary k6 + docker stats thành bảng markdown (docs/do-luong/do-hieu-nang-bang.md)."""
 import csv
 import sys
 import glob

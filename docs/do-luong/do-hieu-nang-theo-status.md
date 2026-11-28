@@ -1,7 +1,7 @@
 # Độ trễ theo loại request (tính từ dữ liệu gốc k6)
 
 Nguồn: `results/<tag>-<vu>vu-<ts>.csv.gz`, metric `http_req_duration` (ms), nhóm theo method và status. Sinh bằng `tests/analyze_status.py`.
-Percentile gộp trong `docs/do-hieu-nang.md` trộn cả phản hồi 429 (rất nhanh), nên bảng này mới phản ánh độ trễ từng loại.
+Percentile gộp trong `docs/do-luong/do-hieu-nang.md` trộn cả phản hồi 429 (rất nhanh), nên bảng này mới phản ánh độ trễ từng loại.
 
 | Run | Loại request | Số lượng | p50 | p95 | p99 | max |
 |---|---|---|---|---|---|---|

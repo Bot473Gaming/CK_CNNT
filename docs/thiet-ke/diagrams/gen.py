@@ -1,4 +1,4 @@
-"""Sinh sơ đồ từ một đặc tả: .drawio (chỉnh sửa được) và .svg (nhúng báo cáo). Chạy: python docs/diagrams/gen.py"""
+"""Sinh sơ đồ từ một đặc tả: .drawio (chỉnh sửa được) và .svg (nhúng báo cáo). Chạy: python docs/thiet-ke/diagrams/gen.py"""
 import html
 from pathlib import Path
 

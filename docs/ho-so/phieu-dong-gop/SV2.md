@@ -1,4 +1,4 @@
-# Phiếu đóng góp cá nhân — SV2 (Triển khai dịch vụ đăng ký mẫu)
+# Phiếu đóng góp cá nhân SV2: Triển khai dịch vụ đăng ký mẫu
 Họ tên: ........  Mã SV: ........
 
 ## Nhiệm vụ
@@ -8,7 +8,7 @@ Dịch vụ FastAPI, đóng gói Docker, nginx chia tải và giới hạn tốc
 - `app/main.py`, `app/config.py`, `app/Dockerfile`
 - `docker-compose.yml`, `nginx/nginx.conf`
 - `tests/test_api.py` (11 test), `tests/test_stack.py` (2 test)
-- `docs/hop-dong-api.md`
+- `docs/thiet-ke/hop-dong-api.md`
 
 ## Bằng chứng
 - `pytest tests/test_api.py tests/test_stack.py`: PASS toàn bộ.

@@ -1,4 +1,4 @@
-"""Percentile http_req_duration theo method và status từ CSV gốc k6. Ghi docs/do-hieu-nang-theo-status.md."""
+"""Percentile http_req_duration theo method và status từ CSV gốc k6. Ghi docs/do-luong/do-hieu-nang-theo-status.md."""
 import csv
 import glob
 import gzip
@@ -15,7 +15,7 @@ def pct(sorted_vals, q):
 
 out = ["# Độ trễ theo loại request (tính từ dữ liệu gốc k6)", "",
        "Nguồn: `results/<tag>-<vu>vu-<ts>.csv.gz`, metric `http_req_duration` (ms), nhóm theo method và status. Sinh bằng `tests/analyze_status.py`.",
-       "Percentile gộp trong `docs/do-hieu-nang.md` trộn cả phản hồi 429 (rất nhanh), nên bảng này mới phản ánh độ trễ từng loại.", "",
+       "Percentile gộp trong `docs/do-luong/do-hieu-nang.md` trộn cả phản hồi 429 (rất nhanh), nên bảng này mới phản ánh độ trễ từng loại.", "",
        "| Run | Loại request | Số lượng | p50 | p95 | p99 | max |", "|---|---|---|---|---|---|---|"]
 files = sorted(glob.glob(str(ROOT / "results" / "k[6q]-*vu-*.csv.gz")),
                key=lambda p: (re.search(r"/(k[6q])-", p).group(1) != "k6", int(re.search(r"-(\d+)vu", p).group(1))))

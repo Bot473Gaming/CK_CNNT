@@ -35,4 +35,4 @@ Toàn bộ chạy bằng Docker Compose trên một máy (project `dkhp`). IP c�
 | Role `postgres` (superuser) | Khởi tạo schema, sao lưu/khôi phục, kiểm tra nhất quán | Không dùng trong api |
 | Mạng edge | Chỉ thấy nginx | Không thấy postgres (postgres chỉ ở mạng data) |
 
-Ghi chú bảo mật (môi trường lab, dữ liệu giả): mật khẩu role, token admin, mật khẩu Redis và Grafana admin lấy từ `.env` (không commit; `.env.example` là mẫu), role DB tạo bởi `db/00-roles.sh`; Redis bật `requirepass`; cổng host đều bind 127.0.0.1; không có xác thực người dùng cuối vì ngoài phạm vi đề (xem `docs/nhat-ky-loi.md`).
+Ghi chú bảo mật (môi trường lab, dữ liệu giả): mật khẩu role, token admin, mật khẩu Redis và mật khẩu Grafana admin lấy từ `.env` (không commit; `.env.example` là mẫu), role DB tạo bởi `db/00-roles.sh`. Redis bật `requirepass`. Cổng host đều bind 127.0.0.1. Không có xác thực người dùng cuối vì ngoài phạm vi đề (xem giả định G4 trong `docs/thiet-ke/kien-truc.md`).

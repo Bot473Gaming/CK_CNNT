@@ -1,7 +1,7 @@
 # Mở rộng tự chọn: Redis queue so với khoá DB (SV3 + SV4)
 
 ## Phương án thay thế
-Thành phần được thay: đường ghi. Phương án gốc (`mode=atomic`): API ghi thẳng vào PostgreSQL bằng một transaction và trả kết quả cuối ngay. Phương án thay thế (`mode=queue`): API đẩy yêu cầu vào danh sách Redis `reg:queue` rồi trả `202 {ticket}`; `worker` (4 consumer, `app/queue_worker.py`) lấy từng yêu cầu và gọi chính hàm `register_atomic`; client hỏi kết quả ở `GET /tickets/{ticket}`. Cả hai đều dùng cùng cơ chế ghi nhất quán ở DB; queue chỉ đổi chỗ xếp hàng.
+Thành phần được thay: đường ghi. Phương án gốc (`mode=atomic`): API ghi thẳng vào PostgreSQL bằng một transaction và trả kết quả cuối ngay. Phương án thay thế (`mode=queue`): API đẩy yêu cầu vào danh sách Redis `reg:queue` rồi trả `202 {ticket}`. `worker` (4 consumer, `app/queue_worker.py`) lấy từng yêu cầu và gọi chính hàm `register_atomic`. Client hỏi kết quả ở `GET /tickets/{ticket}`. Cả hai đều dùng cùng cơ chế ghi nhất quán ở DB; queue chỉ đổi chỗ xếp hàng.
 
 ## Kiểm thử nghiệm thu cho queue (`tests/test_queue_kt.py`, bằng chứng trong `results/kiem-thu.csv`)
 - QUEUE-last-seat: capacity 1, 500 yêu cầu đồng thời: đúng 1 CREATED, registered = 1.
@@ -18,9 +18,9 @@ Thành phần được thay: đường ghi. Phương án gốc (`mode=atomic`): 
 | 1000 | atomic | 3630,5 | 93,9 | 444,8 | 0 | 97806 | 12041 (200,7/s) | registered=100, đạt |
 | 1000 | queue | 3662,8 | 113,9 | 386,3 | 0 | 98865 | 12100 (201,7/s) | registered=100, đạt |
 
-Cách tính "được nhận": vòng lặp = Tổng req / 2 (queue: 500 VU = 112472 / 2 = 56236; 1000 VU = 221930 / 2 = 110965); được nhận = vòng lặp − 429 (500 VU: 56236 − 44342 = 11894; 1000 VU: 110965 − 98865 = 12100), khớp số 202 đếm bởi k6. Thời gian xả hàng đợi sau khi tải kết thúc: 2 s (100 VU), 1 s (500 VU), 1 s (1000 VU) — `results/kq-*-drain.txt`.
+Cách tính "được nhận": vòng lặp = Tổng req / 2 (queue: 500 VU = 112472 / 2 = 56236; 1000 VU = 221930 / 2 = 110965); được nhận = vòng lặp − 429 (500 VU: 56236 − 44342 = 11894; 1000 VU: 110965 − 98865 = 12100), khớp số 202 đếm bởi k6. Thời gian xả hàng đợi sau khi tải kết thúc: 2 s (100 VU), 1 s (500 VU), 1 s (1000 VU), theo `results/kq-*-drain.txt`.
 
-## Độ trễ theo loại request (từ dữ liệu gốc, `docs/do-hieu-nang-theo-status.md`)
+## Độ trễ theo loại request (từ dữ liệu gốc, `docs/do-luong/do-hieu-nang-theo-status.md`)
 
 Percentile gộp trộn cả phản hồi 429 (p50 0,2 ms) nên không so sánh được giữa hai phương án (tỷ lệ 429 khác nhau). So sánh đúng là POST được nhận bởi API:
 

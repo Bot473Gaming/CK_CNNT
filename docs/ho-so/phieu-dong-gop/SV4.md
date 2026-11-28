@@ -1,4 +1,4 @@
-# Phiếu đóng góp cá nhân — SV4 (Tạo tải, kiểm tra nhất quán và báo cáo)
+# Phiếu đóng góp cá nhân SV4: Tạo tải, kiểm tra nhất quán và báo cáo
 Họ tên: ........  Mã SV: ........
 
 ## Nhiệm vụ
@@ -8,13 +8,13 @@ Kiểm thử nghiệm thu KT1–KT3, tạo tải 3 mức, thu số liệu gốc,
 - `tests/test_kt1.py`, `tests/test_kt2.py`, `tests/test_kt3.py`, `tests/evidence.py`, `tests/conftest.py`
 - `tests/k6/load.js`, `tests/run_load.sh`, `tests/consistency_check.py`, `tests/summarize_load.py`
 - `monitoring/prometheus.yml`, `monitoring/grafana/*`
-- `docs/do-hieu-nang.md`, `docs/bang-kiem-thu.md`, `docs/nhat-ky-loi.md`
-- (Mở rộng) `tests/test_queue_kt.py`, `MODE=queue ./tests/run_load.sh`, `results/kq-*`, `docs/do-hieu-nang-queue-bang.md`
+- `docs/do-luong/do-hieu-nang.md`, `docs/do-luong/bang-kiem-thu.md`
+- (Mở rộng) `tests/test_queue_kt.py`, `MODE=queue ./tests/run_load.sh`, `results/kq-*`, `docs/do-luong/do-hieu-nang-queue-bang.md`
 
 ## Bằng chứng
 - `results/kiem-thu.csv` (timestamp, KT, đầu vào, mong đợi, thực tế, đạt/chưa đạt).
 - `results/k6-<vu>vu-<ts>.csv.gz`, `*-summary.json`, `docker-stats-*.csv`, `consistency.csv` cho 100/500/1000 VU.
-- `docs/diagrams/grafana-load.png`.
+- `docs/thiet-ke/diagrams/grafana-load.png`.
 
 ## Lỗi đã xử lý
 - Test naive oversell thất bại ngẫu nhiên vì cửa sổ race quá hẹp: tăng `NAIVE_DELAY_MS` lên 50, chạy lại 3 lần.

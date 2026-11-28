@@ -1,4 +1,4 @@
-# Đề 08 — Hệ thống đăng ký học phần trực tuyến
+# Đề 08: Hệ thống đăng ký học phần trực tuyến
 
 Dịch vụ đăng ký học phần mẫu cho 3.000 sinh viên: FastAPI + PostgreSQL + nginx + Docker Compose, kiểm thử nhất quán KT1–KT3, đo 3 mức tải bằng k6, giám sát Prometheus/Grafana. Dữ liệu hoàn toàn giả.
 
@@ -6,10 +6,10 @@ Dịch vụ đăng ký học phần mẫu cho 3.000 sinh viên: FastAPI + Postgr
 
 | Vai trò | Họ tên | Mã SV | Phần việc | Phiếu |
 |---|---|---|---|---|
-| SV1 | | | Kiến trúc và giả định tải | `docs/phieu-dong-gop/SV1.md` |
-| SV2 | | | Dịch vụ đăng ký mẫu | `docs/phieu-dong-gop/SV2.md` |
-| SV3 | | | Lưu trữ và kiểm soát ghi | `docs/phieu-dong-gop/SV3.md` |
-| SV4 | | | Tải, nhất quán, báo cáo | `docs/phieu-dong-gop/SV4.md` |
+| SV1 | | | Kiến trúc và giả định tải | `docs/ho-so/phieu-dong-gop/SV1.md` |
+| SV2 | | | Dịch vụ đăng ký mẫu | `docs/ho-so/phieu-dong-gop/SV2.md` |
+| SV3 | | | Lưu trữ và kiểm soát ghi | `docs/ho-so/phieu-dong-gop/SV3.md` |
+| SV4 | | | Tải, nhất quán, báo cáo | `docs/ho-so/phieu-dong-gop/SV4.md` |
 
 ## Phiên bản
 
@@ -41,7 +41,7 @@ Cổng (chỉ 127.0.0.1): nginx 8080, postgres 5433, grafana 3000, prometheus 90
 ```bash
 .venv/bin/pytest                                # toàn bộ test (cần stack đang chạy). Cảnh báo: test_health_503_when_db_down dừng rồi bật lại postgres
 .venv/bin/pytest tests/test_kt1.py tests/test_kt2.py tests/test_kt3.py   # KT1–KT3, ghi results/kiem-thu.csv
-.venv/bin/python tests/make_test_table.py       # sinh docs/bang-kiem-thu.md
+.venv/bin/python tests/make_test_table.py       # sinh docs/do-luong/bang-kiem-thu.md
 ```
 
 ## Đo tải 3 mức (100 / 500 / 1000 VU, mỗi mức 60 s)
@@ -68,20 +68,16 @@ Script dừng nếu nginx không chia tải tới cả hai api. Dữ liệu gố
 
 | Nội dung | File |
 |---|---|
-| Kế hoạch | `docs/ke-hoach.md`, `docs/superpowers/plans/2026-11-17-dang-ky-hoc-phan.md` |
-| Kiến trúc, giả định, điểm nghẽn | `docs/kien-truc.md` |
-| Sơ đồ (.drawio, .svg, .png) | `docs/diagrams/` (`luong-dang-ky`, `mang`, `csdl`, `race`, `grafana-load.png`) |
-| Bảng IP/quyền | `docs/bang-ip-quyen.md` |
-| Cơ chế ghi nhất quán | `docs/co-che-ghi.md` |
-| Tính tải và suy rộng | `docs/tinh-tai.md` |
-| Đo hiệu năng | `docs/do-hieu-nang.md` |
-| Giải pháp quá tải | `docs/giai-phap-qua-tai.md` |
-| So sánh Redis queue | `docs/so-sanh-queue.md` |
-| Bảng kiểm thử | `docs/bang-kiem-thu.md`, `results/kiem-thu.csv` |
-| Nhật ký lỗi | `docs/nhat-ky-loi.md` |
-| Nguồn và cách dùng AI | `docs/nguon-va-ai.md` |
-| Kịch bản video | `docs/video-kich-ban.md` |
-
+| Kiến trúc, giả định, điểm nghẽn | `docs/thiet-ke/kien-truc.md` |
+| Sơ đồ (.drawio, .svg, .png) | `docs/thiet-ke/diagrams/` (`luong-dang-ky`, `mang`, `csdl`, `race`, `grafana-load.png`) |
+| Bảng IP/quyền | `docs/thiet-ke/bang-ip-quyen.md` |
+| Cơ chế ghi nhất quán | `docs/thiet-ke/co-che-ghi.md` |
+| Tính tải và suy rộng | `docs/thiet-ke/tinh-tai.md` |
+| Đo hiệu năng | `docs/do-luong/do-hieu-nang.md` |
+| Giải pháp quá tải | `docs/thiet-ke/giai-phap-qua-tai.md` |
+| So sánh Redis queue | `docs/do-luong/so-sanh-queue.md` |
+| Bảng kiểm thử | `docs/do-luong/bang-kiem-thu.md`, `results/kiem-thu.csv` |
+| Nguồn và cách dùng AI | `docs/ho-so/nguon-va-ai.md` |
 ## Giới hạn
 
-Số đo chạy trên một máy, k6 và hệ thống dùng chung tài nguyên; không khẳng định khả năng chịu tải của 3.000 sinh viên thật (xem `docs/tinh-tai.md`). Mật khẩu và token nằm trong `.env` (không commit); `.env.example` chỉ có giá trị mẫu. Chưa có xác thực người dùng cuối.
+Số đo chạy trên một máy, k6 và hệ thống dùng chung tài nguyên; không khẳng định khả năng chịu tải của 3.000 sinh viên thật (xem `docs/thiet-ke/tinh-tai.md`). Mật khẩu và token nằm trong `.env` (không commit); `.env.example` chỉ có giá trị mẫu. Chưa có xác thực người dùng cuối.

@@ -16,9 +16,9 @@
 | G5 | Một PostgreSQL primary, không replica | Đủ cho quy mô lab; đơn giản hóa phân tích ghi |
 
 ## 3. Kiến trúc
-Xem `docs/diagrams/mang.png` (mạng), `docs/diagrams/luong-dang-ky.png` (luồng), `docs/diagrams/csdl.png` (ER), `docs/diagrams/race.png` (race).
+Xem `docs/thiet-ke/diagrams/mang.png` (mạng), `docs/thiet-ke/diagrams/luong-dang-ky.png` (luồng), `docs/thiet-ke/diagrams/csdl.png` (ER), `docs/thiet-ke/diagrams/race.png` (race).
 
-Thành phần: nginx (chia tải, giới hạn tốc độ) -> 2 instance FastAPI (mỗi cái 1 worker, pool 5–20 kết nối) -> 1 PostgreSQL. Prometheus + Grafana giám sát; redis dành cho phần mở rộng.
+Thành phần: nginx (chia tải, giới hạn tốc độ) -> 2 instance FastAPI (mỗi cái 1 worker, pool 5–20 kết nối) -> 1 PostgreSQL. Prometheus + Grafana giám sát; redis dành cho phần mở rộng. Mật khẩu và token lấy từ `.env`, Redis yêu cầu mật khẩu, nginx chỉ khởi động sau khi hai api qua healthcheck.
 
 Tiến trình xử lý một request đăng ký: nginx nhận và kiểm `limit_req`; chọn api theo round-robin; FastAPI validate body; mượn một kết nối từ pool; mở transaction; INSERT vào `registrations` (UNIQUE chặn trùng); UPDATE `courses` với điều kiện `seats_left > 0`; COMMIT hoặc ROLLBACK; trả mã HTTP (201, 200, 409, 404, 422; thêm 429 từ nginx, 503 khi DB lỗi, 202 ở chế độ queue).
 
@@ -27,7 +27,7 @@ Tiến trình xử lý một request đăng ký: nginx nhận và kiểm `limit_
 |---|---|---|---|
 | Đảm bảo không vượt chỉ tiêu | `UPDATE ... WHERE seats_left > 0` trong transaction | `SELECT FOR UPDATE`; khoá ứng dụng; Redis | Một câu lệnh, ít vòng đi về, dễ giải thích; `CHECK` ở DB là lớp cuối |
 | Chống trùng | `UNIQUE(student_id, course_id)` + `UNIQUE(idem_key)` | Kiểm tra trước ở ứng dụng | Chỉ ràng buộc ở DB mới an toàn khi đồng thời |
-| Giảm quá tải | `limit_req` + chia khung giờ (`docs/giai-phap-qua-tai.md`) | Chỉ tăng số instance | Tăng instance không xử lý row lock |
+| Giảm quá tải | `limit_req` + chia khung giờ (`docs/thiet-ke/giai-phap-qua-tai.md`) | Chỉ tăng số instance | Tăng instance không xử lý row lock |
 | Triển khai | Docker Compose | Packet Tracer | Có thể chạy và đo thật; sơ đồ mạng + bảng IP/quyền thay cho mô hình PT |
 
 ## 5. Điểm nghẽn
@@ -39,4 +39,4 @@ Tiến trình xử lý một request đăng ký: nginx nhận và kiểm `limit_
 | 4 | IOPS ghi/fsync của PostgreSQL | Độ trễ commit tăng | Đĩa nhanh hơn, nhóm ghi (xa hơn phạm vi lab) |
 
 ## 6. Trả lời câu chuẩn bị: "Vì sao hai yêu cầu cùng đọc thấy còn một chỗ có thể gây lỗi?"
-Vì đọc và ghi là hai bước tách rời (check-then-act). Hai yêu cầu A, B cùng đọc `seats_left = 1` trước khi bên nào ghi, nên cả hai cho rằng còn chỗ và cùng đăng ký thành công: 2 bản ghi cho 1 chỗ. Sơ đồ: `docs/diagrams/race.png`. Bằng chứng chạy thật: `results/kiem-thu.csv`, dòng KT2-naive (registered > capacity) và KT2-atomic (đúng 1). Cách sửa là gộp kiểm tra và ghi thành một thao tác nguyên tử (`UPDATE ... WHERE seats_left > 0`) nên hàng bị khoá, yêu cầu sau thấy giá trị mới. Tăng CPU hay thêm instance không sửa được vì lỗi nằm ở thứ tự thao tác trên dữ liệu chung, không ở sức tính toán.
+Vì đọc và ghi là hai bước tách rời (check-then-act). Hai yêu cầu A, B cùng đọc `seats_left = 1` trước khi bên nào ghi, nên cả hai cho rằng còn chỗ và cùng đăng ký thành công: 2 bản ghi cho 1 chỗ. Sơ đồ: `docs/thiet-ke/diagrams/race.png`. Bằng chứng chạy thật: `results/kiem-thu.csv`, dòng KT2-naive (registered > capacity) và KT2-atomic (đúng 1). Cách sửa là gộp kiểm tra và ghi thành một thao tác nguyên tử (`UPDATE ... WHERE seats_left > 0`) nên hàng bị khoá, yêu cầu sau thấy giá trị mới. Tăng CPU hay thêm instance không sửa được vì lỗi nằm ở thứ tự thao tác trên dữ liệu chung, không ở sức tính toán.

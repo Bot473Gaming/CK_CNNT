@@ -1,4 +1,4 @@
-# Phiếu đóng góp cá nhân — SV3 (Cấu hình lưu trữ và kiểm soát ghi)
+# Phiếu đóng góp cá nhân SV3: Cấu hình lưu trữ và kiểm soát ghi
 Họ tên: ........  Mã SV: ........
 
 ## Nhiệm vụ
@@ -8,8 +8,8 @@ Schema, ràng buộc, role, dữ liệu giả, hai cơ chế ghi (naive và atom
 - `db/schema.sql`, `db/seed.sql`
 - `app/registration_repo.py`
 - `tests/test_schema.py` (4 test), `tests/test_repo.py` (7 test)
-- `backup/backup.sh`, `backup/restore.sh`, `docs/co-che-ghi.md`
-- (Mở rộng) `app/queue_worker.py`, chế độ `mode=queue` trong `app/main.py`, `docs/so-sanh-queue.md`
+- `backup/backup.sh`, `backup/restore.sh`, `docs/thiet-ke/co-che-ghi.md`
+- (Mở rộng) `app/queue_worker.py`, chế độ `mode=queue` trong `app/main.py`, `docs/do-luong/so-sanh-queue.md`
 
 ## Bằng chứng
 - `pytest tests/test_schema.py tests/test_repo.py`: PASS toàn bộ, gồm `test_naive_oversells` (race xảy ra) và `test_atomic_last_seat_race_never_oversells` (200 song song, đúng 1 thành công).

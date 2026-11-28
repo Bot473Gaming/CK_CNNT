@@ -1,4 +1,4 @@
-"""Tính tải đăng ký học phần (SV1). Chạy: python docs/tinh_tai.py"""
+"""Tính tải đăng ký học phần (SV1). Chạy: python docs/thiet-ke/tinh_tai.py"""
 import math
 
 
