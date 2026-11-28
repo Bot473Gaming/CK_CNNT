@@ -1,5 +1,5 @@
 # Phiếu đóng góp cá nhân SV2: Triển khai dịch vụ đăng ký mẫu
-Họ tên: ........  Mã SV: ........
+Họ tên: Đặng Công Minh  Mã SV: B24DCCC196
 
 ## Nhiệm vụ
 Dịch vụ FastAPI, đóng gói Docker, nginx chia tải và giới hạn tốc độ, mạng Docker, bảo mật cơ bản.

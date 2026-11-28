@@ -1,5 +1,5 @@
 # Phiếu đóng góp cá nhân SV3: Cấu hình lưu trữ và kiểm soát ghi
-Họ tên: ........  Mã SV: ........
+Họ tên: Đào Xuân Hoàng  Mã SV: B24DCCC124
 
 ## Nhiệm vụ
 Schema, ràng buộc, role, dữ liệu giả, hai cơ chế ghi (naive và atomic), sao lưu/khôi phục.

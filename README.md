@@ -2,14 +2,21 @@
 
 Dịch vụ đăng ký học phần mẫu cho 3.000 sinh viên: FastAPI + PostgreSQL + nginx + Docker Compose, kiểm thử nhất quán KT1–KT3, đo 3 mức tải bằng k6, giám sát Prometheus/Grafana. Dữ liệu hoàn toàn giả.
 
+## Thông tin nhóm
+
+- Nhóm: 12. Lớp học phần: RIPT1304-20261-03 (Nhập môn công nghệ nền tảng, học kỳ 1 năm học 2026–2027).
+- Giảng viên: Nguyễn Xuân Dũng.
+- Đề tài: Đề 08, Hệ thống đăng ký học phần trực tuyến.
+- Hạn nộp: [THIẾU: hạn nộp].
+
 ## Thành viên
 
 | Vai trò | Họ tên | Mã SV | Phần việc | Phiếu |
 |---|---|---|---|---|
-| SV1 | | | Kiến trúc và giả định tải | `docs/ho-so/phieu-dong-gop/SV1.md` |
-| SV2 | | | Dịch vụ đăng ký mẫu | `docs/ho-so/phieu-dong-gop/SV2.md` |
-| SV3 | | | Lưu trữ và kiểm soát ghi | `docs/ho-so/phieu-dong-gop/SV3.md` |
-| SV4 | | | Tải, nhất quán, báo cáo | `docs/ho-so/phieu-dong-gop/SV4.md` |
+| SV1 | Nguyễn Tùng Dương | B24DCCC088 | Kiến trúc và giả định tải | `docs/ho-so/phieu-dong-gop/SV1.md` |
+| SV2 | Đặng Công Minh | B24DCCC196 | Dịch vụ đăng ký mẫu | `docs/ho-so/phieu-dong-gop/SV2.md` |
+| SV3 | Đào Xuân Hoàng | B24DCCC124 | Lưu trữ và kiểm soát ghi | `docs/ho-so/phieu-dong-gop/SV3.md` |
+| SV4 | Nguyễn Văn Hải | B24DCCC100 | Tải, nhất quán, báo cáo | `docs/ho-so/phieu-dong-gop/SV4.md` |
 
 ## Phiên bản
 
@@ -78,6 +85,20 @@ Script dừng nếu nginx không chia tải tới cả hai api. Dữ liệu gố
 | So sánh Redis queue | `docs/do-luong/so-sanh-queue.md` |
 | Bảng kiểm thử | `docs/do-luong/bang-kiem-thu.md`, `results/kiem-thu.csv` |
 | Nguồn và cách dùng AI | `docs/ho-so/nguon-va-ai.md` |
+## Vị trí minh chứng
+
+| Minh chứng | Vị trí |
+|---|---|
+| KT1, KT2, KT3 (có dấu thời gian) | `results/kiem-thu.csv`, bảng `docs/do-luong/bang-kiem-thu.md`, mã `tests/test_kt1.py`, `tests/test_kt2.py`, `tests/test_kt3.py` |
+| Dữ liệu đo gốc 3 mức tải (atomic) | `results/k6-<vu>vu-<ts>.csv.gz`, `-summary.json`, `.log`, `docker-stats-*.csv` |
+| Dữ liệu đo gốc phần mở rộng Redis queue | `results/kq-<vu>vu-<ts>.csv.gz`, `-summary.json`, `-drain.txt` |
+| Kiểm tra nhất quán sau tải | `results/consistency.csv` |
+| Thí nghiệm tăng instance/CPU không sửa được race | `results/scale-vs-race.csv` |
+| Sao lưu và khôi phục | `results/backup-20261117T111526.log` |
+| Sơ đồ, bảng IP/quyền | `docs/thiet-ke/diagrams/`, `docs/thiet-ke/bang-ip-quyen.md` |
+| Phiếu đóng góp cá nhân | `docs/ho-so/phieu-dong-gop/SV1.md` đến `SV4.md` |
+| Video demo 5–7 phút | [THIẾU: tên file hoặc đường dẫn video] |
+
 ## Giới hạn
 
 Số đo chạy trên một máy, k6 và hệ thống dùng chung tài nguyên; không khẳng định khả năng chịu tải của 3.000 sinh viên thật (xem `docs/thiet-ke/tinh-tai.md`). Mật khẩu và token nằm trong `.env` (không commit); `.env.example` chỉ có giá trị mẫu. Chưa có xác thực người dùng cuối.

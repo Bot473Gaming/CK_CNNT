@@ -1,5 +1,5 @@
 # Phiếu đóng góp cá nhân SV1: Thiết kế kiến trúc và giả định tải
-Họ tên: ........  Mã SV: ........
+Họ tên: Nguyễn Tùng Dương  Mã SV: B24DCCC088
 
 ## Nhiệm vụ
 Thiết kế kiến trúc, đặt giả định tải, tính 2+ kịch bản đồng thời, xác định điểm nghẽn, đề xuất giải pháp quá tải, bảng IP/quyền, suy rộng 3.000 SV.

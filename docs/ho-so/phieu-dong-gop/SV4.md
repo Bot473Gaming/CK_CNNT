@@ -1,5 +1,5 @@
 # Phiếu đóng góp cá nhân SV4: Tạo tải, kiểm tra nhất quán và báo cáo
-Họ tên: ........  Mã SV: ........
+Họ tên: Nguyễn Văn Hải  Mã SV: B24DCCC100
 
 ## Nhiệm vụ
 Kiểm thử nghiệm thu KT1–KT3, tạo tải 3 mức, thu số liệu gốc, kiểm tra nhất quán, giám sát, tổng hợp báo cáo.
